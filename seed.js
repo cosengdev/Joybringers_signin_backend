@@ -4,24 +4,39 @@ const Staff = require('./models/Staff')
 
 if (!process.env.MONGODB_URI) { console.error('❌ MONGODB_URI not found in .env'); process.exit(1) }
 
-const ADMIN = {
-  badgeNumber: 'ADM-001',
-  firstName:   'Admin',        // ← change to real first name
-  lastName:    'User',         // ← change to real last name
-  phone:       '08000000000',  // ← change to real phone
-  role:        'Directors',
-  isAdmin:     true,
-  pin:         '748291',       // ← change to secure 6-digit PIN
-}
+const ADMINS = [
+  {
+    badgeNumber: 'ADM-001',
+    firstName:   'Mwanret',        
+    lastName:    'Panji',        
+    phone:       '09121269336', 
+    role:        'Directors',
+    isAdmin:     true,
+    pin:         process.env.ADMIN_1_PIN,
+  },
+  {
+    badgeNumber: 'ADM-002',
+    firstName:   'Beatrice',       
+    lastName:    'Egwu',        
+    phone:       '00000000000',  
+    role:        'Directors',
+    isAdmin:     true,
+    pin:         process.env.ADMIN_2_PIN,
+  },
+]
 
 async function seed() {
   try {
-    await mongoose.connect(process.env.MONGODB_URI, {serverSelectionTimeoutMS:10000})
+    await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 })
     console.log('✅ Connected to MongoDB...')
-    await Staff.deleteOne({badgeNumber:ADMIN.badgeNumber})
-    await new Staff(ADMIN).save()
-    console.log(`✅ Admin created! Badge: ${ADMIN.badgeNumber} | PIN: ${ADMIN.pin}`)
-    console.log('⚠️  Change the PIN before going live!')
+
+    for (const admin of ADMINS) {
+      await Staff.deleteOne({ badgeNumber: admin.badgeNumber })
+      await new Staff(admin).save()
+      console.log(`✅ Admin created! Badge: ${admin.badgeNumber}`)
+    }
+
+    console.log('⚠️  Change PINs before going live!')
   } catch(err) { console.error('❌ Seed failed:', err.message) }
   finally { await mongoose.disconnect(); console.log('🔌 Disconnected') }
 }
